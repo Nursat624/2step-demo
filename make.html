@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Рассылка демо — для Нурсата</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#03040A;color:#F4F5FF;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+h1{font-family:Unbounded,sans-serif;font-size:28px;margin:8px 0 6px}
+h2{font-size:20px;margin:0 0 14px}
+.muted{color:#B9BFE0}
+.card{background:rgba(12,13,30,.9);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:14px;color:#B9BFE0;margin-bottom:6px}
+input,textarea{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;color:#F4F5FF;font:inherit;padding:12px 14px;min-height:48px}
+textarea{min-height:190px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid #8095E0;outline-offset:1px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button,.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border-radius:12px;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);text-align:center}
+.main{background:linear-gradient(90deg,#2F4AD9,#6E48D9);border-color:transparent}
+button:focus-visible,.btn:focus-visible{outline:2px solid #9DB4FF;outline-offset:2px}
+.err{color:#FFB3C0;font-size:14px;min-height:20px;margin-top:6px}
+.link{word-break:break-all;background:rgba(255,255,255,.05);border-radius:12px;padding:12px 14px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:middle}
+th{color:#B9BFE0;font-weight:500;font-size:13px}
+select{background:#14162E;color:#F4F5FF;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px;font:inherit;font-size:14px;min-height:40px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.stat{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-size:14px}
+.stat b{font-size:18px;margin-right:4px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#14162E;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 18px;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Рассылка демо-сайта</h1>
+  <p class="muted" style="margin:0">Впиши магазин, получи персональную ссылку и готовое сообщение. Отправка в один-два клика, всё сохраняется в списке ниже.</p>
+
+  <div class="card">
+    <h2>1. Магазин</h2>
+    <div class="grid">
+      <div><label for="n">Название магазина *</label><input id="n" placeholder="Например: URBAN.AST" aria-describedby="nErr"><div class="err" id="nErr" aria-live="polite"></div></div>
+      <div><label for="c">Город</label><input id="c" placeholder="Астана"></div>
+      <div><label for="a">Адрес (если есть)</label><input id="a" placeholder="ул. Кенесары 40"></div>
+      <div><label for="h">Часы работы</label><input id="h" placeholder="Ежедневно 10:00–21:00"></div>
+      <div><label for="wa">WhatsApp (номер)</label><input id="wa" inputmode="tel" placeholder="+7 700 000 00 00"></div>
+      <div><label for="ig">Instagram</label><input id="ig" placeholder="@urban.ast"></div>
+      <div><label for="tg">Telegram</label><input id="tg" placeholder="@urban_ast"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Ссылка и сообщение</h2>
+    <div class="link" id="link" aria-live="polite">Впиши название магазина</div>
+    <div class="btns">
+      <a class="btn" id="preview" href="#" target="_blank" rel="noopener">Открыть демо</a>
+    </div>
+    <label for="msg" style="margin-top:16px">Сообщение (можно править; {магазин} и {ссылка} подставятся сами)</label>
+    <textarea id="msg"></textarea>
+    <div class="btns">
+      <button class="main" type="button" id="sendWa">Открыть WhatsApp с сообщением</button>
+      <button type="button" id="sendIg">Скопировать и открыть Instagram</button>
+      <button type="button" id="copy">Скопировать сообщение</button>
+    </div>
+    <div class="err" id="sendErr" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Кому уже написал</h2>
+    <div class="stats" id="stats"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Магазин</th><th>Дата</th><th>Статус</th><th></th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:14px;margin:12px 0 0">Список хранится только в этом браузере.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const F = ['n', 'c', 'a', 'h', 'wa', 'ig', 'tg'];
+  const DEF = `Здравствуйте! Меня зовут Нурсат, я делаю сайты для магазинов одежды.
+
+Сделал демо сайта специально для {магазин}, посмотрите с телефона:
+{ссылка}
+
+Клиент выбирает вещь и размер, добавляет в корзину и одной кнопкой отправляет вам готовый заказ в WhatsApp. Плюс 3D-просмотр вещей и современный дизайн.
+
+Если понравится, сделаю полную версию с вашими товарами и фото. Для первых клиентов недорого.`;
+  const store = {
+    get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  $('msg').value = store.get('tpl', DEF);
+  $('msg').addEventListener('input', () => store.set('tpl', $('msg').value));
+  const base = new URL('demo.html', location.href).href;
+  const val = k => $(k).value.trim();
+  const digits = v => v.replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7');
+
+  function link() {
+    const q = new URLSearchParams();
+    F.forEach(k => { let v = val(k); if (k === 'wa') v = digits(v); if (k === 'ig' || k === 'tg') v = v.replace(/^@/, '').replace(/^https?:\/\/(www\.)?(instagram\.com|t\.me)\//, '').replace(/\/.*$/, ''); if (v) q.set(k, v); });
+    return base + '?' + q.toString();
+  }
+  function text() { return $('msg').value.split('{магазин}').join(val('n')).split('{ссылка}').join(link()); }
+  function update() {
+    $('nErr').textContent = '';
+    if (!val('n')) { $('link').textContent = 'Впиши название магазина'; $('preview').removeAttribute('href'); return; }
+    $('link').textContent = link(); $('preview').href = link();
+  }
+  F.forEach(k => $(k).addEventListener('input', update));
+  update();
+
+  function check() { if (!val('n')) { $('nErr').textContent = 'Сначала впиши название магазина'; $('n').focus(); return false; } $('sendErr').textContent = ''; return true; }
+  async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } }
+  let tt; function toast(t) { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+
+  function log(via) {
+    const list = store.get('sent', []);
+    const n = val('n');
+    const ex = list.find(x => x.n.toLowerCase() === n.toLowerCase());
+    if (ex) { ex.via = via; ex.date = new Date().toISOString(); ex.link = link(); }
+    else list.unshift({ n, via, date: new Date().toISOString(), status: 'Отправлено', link: link() });
+    store.set('sent', list); draw();
+  }
+  $('sendWa').addEventListener('click', () => {
+    if (!check()) return;
+    const w = digits(val('wa'));
+    if (w.length < 10) { $('sendErr').textContent = 'Впиши номер WhatsApp магазина'; $('wa').focus(); return; }
+    window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(text()), '_blank', 'noopener');
+    log('WhatsApp');
+  });
+  $('sendIg').addEventListener('click', async () => {
+    if (!check()) return;
+    const ig = val('ig').replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/.*$/, '');
+    if (!ig) { $('sendErr').textContent = 'Впиши Instagram магазина'; $('ig').focus(); return; }
+    await copy(text()); toast('Сообщение скопировано: вставь его в директ');
+    window.open('https://ig.me/m/' + encodeURIComponent(ig), '_blank', 'noopener');
+    log('Instagram');
+  });
+  $('copy').addEventListener('click', async () => { if (!check()) return; const ok = await copy(text()); toast(ok ? 'Скопировано' : 'Не получилось скопировать'); });
+
+  const ST = ['Отправлено', 'Ответили', 'Интересно', 'Отказ', 'Клиент!'];
+  function draw() {
+    const list = store.get('sent', []);
+    const cnt = s => list.filter(x => x.status === s).length;
+    $('stats').innerHTML = `<div class="stat"><b>${list.length}</b>всего</div>` + ST.slice(1).map(s => `<div class="stat"><b>${cnt(s)}</b>${s}</div>`).join('');
+    const tb = $('list'); tb.innerHTML = '';
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="4" class="muted">Пока никому не писал</td></tr>'; return; }
+    list.forEach((x, i) => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td'); const a = document.createElement('a'); a.href = x.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = x.n; a.style.color = '#C9D4FF'; td1.append(a, document.createTextNode(' · ' + x.via));
+      const td2 = document.createElement('td'); td2.textContent = new Date(x.date).toLocaleDateString('ru-RU');
+      const td3 = document.createElement('td'); const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Статус ' + x.n);
+      ST.forEach(s => { const o = document.createElement('option'); o.textContent = s; o.selected = s === x.status; sel.append(o); });
+      sel.addEventListener('change', () => { const l = store.get('sent', []); l[i].status = sel.value; store.set('sent', l); draw(); });
+      td3.append(sel);
+      const td4 = document.createElement('td'); const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Убрать'; del.style.minHeight = '40px'; del.style.padding = '8px 12px';
+      del.addEventListener('click', () => { if (!confirm('Убрать «' + x.n + '» из списка?')) return; const l = store.get('sent', []); l.splice(i, 1); store.set('sent', l); draw(); });
+      td4.append(del);
+      tr.append(td1, td2, td3, td4); tb.append(tr);
+    });
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
