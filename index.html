@@ -80,8 +80,8 @@ img{max-width:100%;display:block}
 .stage .price{position:absolute;top:16px;right:20px;font-family:Unbounded,sans-serif;font-weight:600;font-size:18px}
 .spin{width:62%;aspect-ratio:200/220;position:relative;transform-style:preserve-3d}
 .spin{-webkit-transform-style:preserve-3d}
-.face{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(0deg) translateZ(1px)}
-.face.back{transform:rotateY(180deg) translateZ(1px)}
+.face{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.face.back{transform:rotateY(180deg)}
 .hint{font-size:15px;color:var(--muted)}
 
 /* catalog */
@@ -139,7 +139,8 @@ footer{padding:40px 0 120px;border-top:1px solid var(--line)}
 .scrim.open{display:flex}
 .modal{width:min(980px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;border-radius:28px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;position:relative;background:rgba(12,13,30,.96)}
 .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-size:22px;line-height:1;z-index:5}
-.pm-x{position:fixed;top:16px;right:16px;width:48px;height:48px;border-radius:50%;background:rgba(20,22,46,.9);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:26px;z-index:70;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.m-top{grid-column:1/-1;position:sticky;top:0;z-index:20;height:0;display:flex;justify-content:flex-end;-webkit-transform:translateZ(10px);transform:translateZ(10px)}
+.pm-x{position:relative;top:-6px;right:-6px;width:48px;height:48px;border-radius:50%;background:rgba(20,22,46,.95);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.5);touch-action:manipulation}
 .m-stage{border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);aspect-ratio:1;perspective:1100px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:pan-y;user-select:none;position:relative}
 .m-stage .spin{width:60%}
 .m-ctrl{display:flex;justify-content:center;gap:10px;margin-top:12px}
@@ -177,7 +178,8 @@ footer{padding:40px 0 120px;border-top:1px solid var(--line)}
 
 @media (max-width:820px){
   .nav{display:none}
-  .modal{grid-template-columns:1fr;padding:18px;margin-top:56px;max-height:calc(100dvh - 96px)}
+  .modal{grid-template-columns:1fr;padding:18px;max-height:calc(100dvh - 32px)}
+  .m-top .pm-x{top:0;right:0}
   .scrim{align-items:flex-start;padding:16px}
   .hero{padding-top:28px}
   .tabs{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;border-radius:30px;padding:6px}
@@ -337,8 +339,8 @@ footer{padding:40px 0 120px;border-top:1px solid var(--line)}
 </nav>
 
 <div class="scrim" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
-  <button class="x pm-x" type="button" data-close aria-label="Закрыть">×</button>
   <div class="modal glass">
+    <div class="m-top"><button class="x pm-x" type="button" data-close aria-label="Закрыть">×</button></div>
     <div>
       <div class="m-stage" id="mStage" role="img" aria-label="Вещь в 3D, поверни мышкой или пальцем"><div class="spin" id="mSpin"></div></div>
       <div class="m-ctrl">
@@ -363,6 +365,7 @@ footer{padding:40px 0 120px;border-top:1px solid var(--line)}
         <li>Отправка в страны СНГ</li>
         <li>Примерка в магазине на Байтурсынова 15</li>
       </ul>
+      <button class="btn btn-ghost" type="button" data-close style="width:100%;margin-top:18px">Закрыть</button>
     </div>
   </div>
 </div>
@@ -497,11 +500,13 @@ footer{padding:40px 0 120px;border-top:1px solid var(--line)}
     $('#pmSizes').innerHTML = cur.sizes.map(s => `<button class="pill" type="button" data-msize="${s}" aria-pressed="${picked[id] === s}">${s}</button>`).join('');
     if (!mRot) mRot = rotator($('#mStage'), $('#mSpin'));
     mRot.set(-20);
+    pm.querySelector('.modal').scrollTop = 0;
     pm.classList.add('open'); document.documentElement.style.overflow = document.body.style.overflow = 'hidden';
     pm.querySelector('[data-close]').focus();
   }
   function closeProduct() { pm.classList.remove('open'); document.documentElement.style.overflow = document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
   pm.addEventListener('click', e => { if (e.target === pm || e.target.closest('[data-close]')) closeProduct(); });
+  pm.querySelectorAll('[data-close]').forEach(b => b.addEventListener('touchend', e => { e.preventDefault(); closeProduct(); }, { passive: false }));
   $('#pmSizes').addEventListener('click', e => { const b = e.target.closest('[data-msize]'); if (!b) return; picked[cur.id] = b.dataset.msize; $('#pmSizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#pmNote').textContent = ''; render(); });
   document.querySelectorAll('[data-rot]').forEach(b => b.addEventListener('click', () => mRot.set(b.dataset.rot === '180' ? (Math.round(mRot.get() / 180) * 180 + 180) : mRot.get() + Number(b.dataset.rot))));
   $('#pmAdd').addEventListener('click', () => { if (add(cur.id, $('#pmNote'))) closeProduct(); });
