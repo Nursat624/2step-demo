@@ -89,6 +89,8 @@ select{background:#14162E;color:#F4F5FF;border:1px solid rgba(255,255,255,.2);bo
 (() => {
   const $ = id => document.getElementById(id);
   const F = ['n', 'c', 'a', 'h', 'wa', 'ig', 'tg'];
+  const pre = new URLSearchParams(location.search);
+  F.forEach(k => { if (pre.get(k)) document.getElementById(k).value = pre.get(k); });
   const DEF = `Здравствуйте! Меня зовут Нурсат, я делаю сайты для магазинов одежды.
 
 Сделал демо сайта специально для {магазин}, посмотрите с телефона:
