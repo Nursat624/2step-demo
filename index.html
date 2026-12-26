@@ -79,8 +79,9 @@ img{max-width:100%;display:block}
 .stage .tag{position:absolute;top:18px;left:22px;font-size:14px;color:var(--muted)}
 .stage .price{position:absolute;top:16px;right:20px;font-family:Unbounded,sans-serif;font-weight:600;font-size:18px}
 .spin{width:62%;aspect-ratio:200/220;position:relative;transform-style:preserve-3d}
-.face{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.face.back{transform:rotateY(180deg)}
+.spin{-webkit-transform-style:preserve-3d}
+.face{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(0deg) translateZ(1px)}
+.face.back{transform:rotateY(180deg) translateZ(1px)}
 .hint{font-size:15px;color:var(--muted)}
 
 /* catalog */
@@ -134,16 +135,16 @@ footer{padding:40px 0 120px;border-top:1px solid var(--line)}
 .demo{font-size:13px;color:#9AA1C4;margin-top:24px}
 
 /* modal + drawer */
-.scrim{position:fixed;inset:0;background:rgba(3,4,12,.6);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.scrim{position:fixed;inset:0;background:rgba(3,4,12,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
 .scrim.open{display:flex}
-.modal{width:min(980px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;border-radius:28px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;position:relative;background:rgba(16,18,40,.78)}
+.modal{width:min(980px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;border-radius:28px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;position:relative;background:rgba(12,13,30,.96)}
 .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-size:22px;line-height:1;z-index:5}
 .pm-x{position:fixed;top:16px;right:16px;width:48px;height:48px;border-radius:50%;background:rgba(20,22,46,.9);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:26px;z-index:70;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .m-stage{border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);aspect-ratio:1;perspective:1100px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:pan-y;user-select:none;position:relative}
 .m-stage .spin{width:60%}
 .m-ctrl{display:flex;justify-content:center;gap:10px;margin-top:12px}
 .m-info h3{font-size:30px;margin:6px 0 4px}
-.drawer{position:fixed;top:0;right:0;bottom:0;overscroll-behavior:contain;width:min(440px,100%);z-index:60;transform:translateX(105%);transition:transform .3s ease;border-radius:28px 0 0 28px;padding:24px;display:flex;flex-direction:column;background:rgba(16,18,40,.85)}
+.drawer{position:fixed;top:0;right:0;bottom:0;overscroll-behavior:contain;width:min(440px,100%);z-index:60;transform:translateX(105%);transition:transform .3s ease;border-radius:28px 0 0 28px;padding:24px;display:flex;flex-direction:column;background:rgba(12,13,30,.97)}
 .drawer.open{transform:none}
 .line{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .line .t{flex:1}
@@ -419,13 +420,13 @@ footer{padding:40px 0 120px;border-top:1px solid var(--line)}
     if (p.shape === 'pants' && side === 'front') extra = '<path d="M55 22 L145 22 M70 22 L73 60 M130 22 L127 60" stroke="rgba(255,255,255,.45)" stroke-width="1.5" fill="none"/>';
     if (p.shape === 'pants' && side === 'back') extra = '<path d="M65 40 L92 40 L92 75 L65 75 Z M108 40 L135 40 L135 75 L108 75 Z" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>';
     if (p.shape === 'gloves' && side === 'back') extra = '<text x="100" y="160" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="18" fill="#fff">2STEP</text>';
-    return `<svg class="face ${side === 'back' ? 'back' : ''}" viewBox="0 0 200 220" aria-hidden="true" style="filter:drop-shadow(0 0 8px rgba(120,120,255,.25))">${body}${extra}</svg>`;
+    return `<div class="face ${side === 'back' ? 'back' : ''}"><svg viewBox="0 0 200 220" aria-hidden="true" style="width:100%;height:100%;display:block;filter:drop-shadow(0 0 8px rgba(120,120,255,.25))">${body}${extra}</svg></div>`;
   }
 
   /* drag-to-rotate */
   function rotator(stage, spin, onSide) {
     let rot = -25, drag = null, auto = null;
-    const set = r => { rot = r; spin.style.transform = `rotateX(-6deg) rotateY(${rot}deg)`; if (onSide) { const n = ((rot % 360) + 360) % 360; onSide(n > 90 && n < 270); } };
+    const set = r => { rot = r; spin.style.transform = `rotateX(-6deg) rotateY(${rot}deg)`; const n = ((rot % 360) + 360) % 360, back = n > 90 && n < 270; const f = spin.querySelectorAll('.face'); if (f.length === 2) { f[0].style.visibility = back ? 'hidden' : 'visible'; f[1].style.visibility = back ? 'visible' : 'hidden'; } if (onSide) onSide(back); };
     set(rot);
     stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, r: rot }; stopAuto(); stage.setPointerCapture(e.pointerId); });
     stage.addEventListener('pointermove', e => { if (drag) set(drag.r + (e.clientX - drag.x) * 0.6); });
